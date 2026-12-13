@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lekkość · Polska — Spersonalizowany jadłospis pod Twój budżet</title>
+  <style>
+    :root {
+      --bg-outer: #EFE9E0;
+      --bg-cream: #FAF7F2;
+      --card-bg: #FFFFFF;
+      --card-selected: #FFF5EE;
+      --border-soft: #EFE6DC;
+      --accent-start: #FF7A3D;
+      --accent-end: #E85A2A;
+      --cta-dark-start: #C84523;
+      --cta-dark-end: #AF3516;
+      --green-bg: #E3F5E8;
+      --green-text: #1F7A3E;
+      --ink-main: #1E1B18;
+      --ink-muted: #766D63;
+      --ink-subtle: #9B9186;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--ink-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: var(--bg-cream);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(30, 27, 24, 0.08);
+      overflow-x: hidden;
+    }
+
+    /* Header & Language Toggle */
+    .quiz-header {
+      padding: 16px 20px 8px;
+    }
+
+    .brand-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      margin-bottom: 12px;
+    }
+
+    .back-btn {
+      position: absolute;
+      left: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(30, 27, 24, 0.04);
+    }
+
+    .back-btn:active {
+      transform: scale(0.94);
+    }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--accent-end);
+      letter-spacing: -0.02em;
+    }
+
+    .lang-pill {
+      position: absolute;
+      right: 0;
+      display: flex;
+      background: #EFE7DC;
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid #E4D9CB;
+    }
+
+    .lang-pill button {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-pill button.active {
+      background: #FFFFFF;
+      color: var(--accent-end);
+      box-shadow: 0 2px 6px rgba(30, 27, 24, 0.08);
+    }
+
+    .progress-segments {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .segment {
+      height: 6px;
+      flex: 1;
+      border-radius: 999px;
+      background: #E7DFD4;
+      transition: background 0.25s ease;
+    }
+
+    .segment.active {
+      background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+    }
+
+    .step-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Main Content Container */
+    .step-body {
+      padding: 8px 20px 104px;
+      flex: 1;
+      animation: fadeSlide 0.22s ease forwards;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-title {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--ink-main);
+      line-height: 1.18;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .step-subtitle {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    /* Soft Cards */
+    .soft-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      box-shadow: 0 4px 14px rgba(30, 27, 24, 0.03);
+      transition: all 0.18s ease;
+    }
+
+    .soft-card.selected {
+      background: var(--card-selected);
+      border-color: var(--accent-start);
+      box-shadow: 0 6px 16px rgba(255, 122, 61, 0.14);
+    }
+
+    /* Promo Banner */
+    .promo-banner {
+      background: #F4EBE0;
+      border: 1px solid #E8DAC9;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .promo-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #FFFFFF;
+    }
+
+    /* Store Grid 3x4 */
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .store-item {
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 104px;
+      position: relative;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .check-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--accent-start);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .store-logo-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.08);
+    }
+
+    .store-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .store-item.selected .store-name {
+      color: var(--accent-end);
+    }
+
+    /* Step 2: Family Counter */
+    .counter-box {
+      padding: 22px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      margin-bottom: 10px;
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin: 12px 0;
+    }
+
+    .circle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: #FCECE0;
+      color: var(--accent-end);
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .circle-btn:active {
+      transform: scale(0.92);
+    }
+
+    .counter-num {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--accent-end);
+      min-width: 36px;
+    }
+
+    .toggle-track {
+      width: 50px;
+      height: 30px;
+      border-radius: 999px;
+      background: #DFD6CA;
+      padding: 3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-track.active {
+      background: var(--accent-start);
+    }
+
+    .toggle-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-track.active .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    .info-callout {
+      background: #F4ECE1;
+      border-left: 4px solid var(--accent-start);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Step 3: Meals */
+    .meal-row {
+      width: 100%;
+      padding: 14px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #F2ECE3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .meal-row:last-child {
+      border-bottom: none;
+    }
+
+    .checkbox-sq {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1.5px solid #DCD2C4;
+      background: #F5EFE6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .checkbox-sq.checked {
+      background: var(--accent-start);
+      border-color: var(--accent-start);
+    }
+
+    /* Step 4: Budget Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #E6DDD0;
+      outline: none;
+      margin: 14px 0 8px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(232, 90, 42, 0.38);
+      cursor: pointer;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .preset-btn {
+      padding: 11px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    /* Grid 2 cols (Gender, Diet, Appliances) */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .choice-card-lg {
+      padding: 24px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    /* Step 7: Tinder Swipe Card */
+    .swipe-card {
+      width: 100%;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 12px 28px rgba(30, 27, 24, 0.14);
+      touch-action: pan-y;
+      user-select: none;
+      transition: transform 0.25s ease, opacity 0.22s ease;
+    }
+
+    .swipe-card.dragging {
+      transition: none;
+    }
+
+    .dish-visual {
+      height: 245px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dish-visual img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    .dish-svg-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 34px;
+    }
+
+    .dish-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(20, 16, 13, 0.88) 0%, rgba(20, 16, 13, 0.18) 55%, rgba(0, 0, 0, 0) 100%);
+      z-index: 2;
+    }
+
+    .dish-caption {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      color: #FFFFFF;
+      z-index: 3;
+    }
+
+    .swipe-stamp {
+      position: absolute;
+      top: 16px;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .stamp-like {
+      left: 16px;
+      background: rgba(31, 122, 62, 0.92);
+      color: #FFFFFF;
+      border: 2px solid #86EFAC;
+      transform: rotate(-10deg);
+    }
+
+    .stamp-nope {
+      right: 16px;
+      background: rgba(190, 18, 60, 0.92);
+      color: #FFFFFF;
+      border: 2px solid #FDA4AF;
+      transform: rotate(10deg);
+    }
+
+    .swipe-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin-top: 16px;
+    }
+
+    .vote-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(30, 27, 24, 0.1);
+    }
+
+    .vote-btn:active {
+      transform: scale(0.92);
+    }
+
+    .vote-nope {
+      background: #FFFFFF;
+      color: #8C8276;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .vote-like {
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+      color: #FFFFFF;
+    }
+
+    /* Step 8: Allergies 4-col grid */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .mini-tile {
+      padding: 12px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .mini-tile-label {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 6px;
+      line-height: 1.15;
+    }
+
+    /* Bottom Sticky CTA */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      padding: 14px 20px 18px;
+      background: linear-gradient(to top, var(--bg-cream) 78%, rgba(250, 247, 242, 0));
+      z-index: 20;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(90deg, #FFAC63 0%, #FF7A3D 100%);
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 122, 61, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-cta-dark {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(180deg, var(--cta-dark-start) 0%, var(--cta-dark-end) 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(175, 53, 22, 0.28);
+    }
+
+    .btn-cta-dark:active {
+      transform: scale(0.98);
+    }
+
+    /* Badges */
+    .green-pill {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* Spinner */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px dashed var(--accent-end);
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+
+    /* Sticky Discount Header on Paywall */
+    .paywall-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(244, 233, 218, 0.96);
+      border-bottom: 1px solid #E6D8C6;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timer-box {
+      background: #221E1B;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 2px solid #E5DDD2;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 6px;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-start);
+    }
+
+    /* Result Tabs */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #EFE7DC;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 6px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--ink-main);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1E1B18;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      max-width: 350px;
+      text-align: center;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app"></div>
+  <div class="toast-msg" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. СЛОВАРЬ ПЕРЕВОДОВ (PL ПО УМОЛЧАНИЮ / RU ДЛЯ УДОБСТВА ПРОВЕРКИ)
+    // =========================================================================
+    const I18N = {
+      pl: {
+        brand: 'Lekkość',
+        stepOf: (s) => `Krok ${s} z 9`,
+        next: 'Dalej',
+        calcBtn: 'Oblicz jadłospis',
+        stepLabels: {
+          1: 'Sklep',
+          2: 'Dla kogo',
+          3: 'Posiłki',
+          4: 'Budżet',
+          5: 'Płeć',
+          6: 'Dieta',
+          7: 'Smaki',
+          8: 'Alergie',
+          9: 'Kuchnia'
+        },
+        promoKicker: 'Bonus do jadłospisu',
+        promoTitle: 'Świąteczny stół pod Twój budżet',
+        promoSub: 'Menu, przepisy i lista zakupów w zł',
+        s1Title: 'Gdzie robisz zakupy?',
+        s1Sub: 'Ułożymy menu z produktów dostępnych na półkach w Polsce.',
+        s2Title: 'Kto będzie jadł?',
+        s2Sub: 'Dopasujemy wielkość porcji i objętość zakupów na tydzień.',
+        adultsLabel: 'DOROŚLI',
+        adultsHint: 'Wpływa na wielkość porcji i listę zakupów',
+        kidsTitle: 'Czy są dzieci?',
+        kidsSub: 'Mniejsze porcje, łagodniejsze menu',
+        kidsCountLabel: 'Ile dzieci?',
+        cookingFor: (n) => n === 1 ? 'Gotujemy dla 1 osoby' : `Gotujemy dla ${n} osób`,
+        portionsPerCook: (n) => `Każde danie — ${n} porcj. za jednym gotowaniem.`,
+        s3Title: 'Ile posiłków dziennie?',
+        s3Sub: 'Zaznacz, co gotujesz tylko dla siebie, a co dla całej rodziny.',
+        youSection: 'TY',
+        famSection: 'RODZINA',
+        meBreakfast: 'Śniadanie',
+        meLunch: 'Obiad',
+        meDinner: 'Kolacja',
+        famBreakfast: 'Wspólne śniadania',
+        famLunch: 'Wspólne obiady',
+        famDinner: 'Wspólne kolacje',
+        s4Title: 'Jaki masz budżet na zakupy w tygodniu?',
+        s4Sub: (st) => `Dobierzemy koszyk w sklepie <strong>${st}</strong> tak, aby został zapas.`,
+        budgetKicker: 'BUDŻET TYGODNIOWY (7 DNI)',
+        perDayBadge: (x) => `≈ ${x} zł na osobę dziennie`,
+        s5Title: 'Jaka jest Twoja płeć?',
+        s5Sub: 'Potrzebna do obliczenia dziennego zapotrzebowania kalorycznego.',
+        female: 'Kobieta',
+        male: 'Mężczyzna',
+        s6Title: 'Jaki masz styl żywienia?',
+        s6Sub: 'Pomoże nam to dobrać odpowiednie dania.',
+        diets: [
+          { id: 'omnivore', title: 'Wszystkożerny', sub: 'Jem wszystko', emoji: '🥩' },
+          { id: 'pescatarian', title: 'Peskatarianin', sub: 'Ryby i owoce morza', emoji: '🐟' },
+          { id: 'vegetarian', title: 'Wegetarianin', sub: 'Bez mięsa i ryb', emoji: '🥗' },
+          { id: 'vegan', title: 'Weganin', sub: 'Tylko roślinne', emoji: '🌱' }
+        ],
+        s7Title: 'Co lubisz jeść?',
+        s7Sub: 'Przesuń w prawo — lubię, w lewo — nie. Stworzymy Twoją mapę smaków.',
+        stampLike: 'Lubię ♥',
+        stampNope: 'Pomiń ✕',
+        kcalUnit: 'kcal · porcja',
+        ofCount: (a, b) => `${a} z ${b}`,
+        s8Title: 'Alergie i ograniczenia',
+        s8Sub: 'Zaznacz wszystko, co nie powinno trafić do jadłospisu.',
+        allergiesKicker: 'ALERGIE',
+        dislikesKicker: 'NIE LUBIĘ',
+        s9Title: 'Co masz w kuchni?',
+        s9Sub: 'Zaznacz sprzęt, którego używasz. Przepisy dobierzemy tylko pod niego.',
+        toastOneAppliance: 'Zostaw przynajmniej jedno urządzenie w kuchni',
+        loadTitle: 'Prawie gotowe...',
+        loadSub: 'Tworzymy listę zakupów w PLN',
+        loadSteps: (st) => [
+          'Sprawdzamy Twoje ustawienia',
+          'Dobieramy dania pod kuchnię',
+          `Liczymy koszyk według cen w ${st}`,
+          'Jadłospis jest gotowy'
+        ],
+        planReadyBadge: '✓ Jadłospis gotowy',
+        weeklyBasket: (c) => `Zakupy na tydzień: ${c} zł`,
+        adultsShort: (n) => `${n} dor.`,
+        kidsShort: (n) => ` · ${n} dz.`,
+        savedBudget: (s) => `zostaje ${s} zł z budżetu`,
+        lockedNote: '🔒 Menu i lista zakupów otworzą się po płatności',
+        emailTitle: 'Gdzie wysłać jadłospis i książkę przepisów?',
+        emailSub: (st) => `Wyślemy na ten e-mail dostęp do menu na 7 dni, listę zakupów do ${st} oraz książkę przepisów w prezencie.`,
+        emailLabel: 'Adres e-mail',
+        emailHint: 'Sprawdź, czy nie ma literówek.',
+        newsCheck: 'Chcę otrzymywać maile z sezonowymi przepisami i promocjami polskich supermarketów',
+        continueBtn: 'Kontynuuj',
+        toastBadEmail: 'Wpisz poprawny adres e-mail',
+        discount80: 'Zniżka 80 %',
+        personalAccess: 'dostęp spersonalizowany',
+        getBtn: 'Odbierz',
+        paywallHeadline1: 'Oszczędzaj na zakupach,',
+        paywallHeadline2: 'a nie na smaku',
+        benefit1: 'Nowe menu na 7 dni co tydzień pod Twój budżet',
+        benefit2: 'Pyszne domowe jedzenie ze zwykłych polskich produktów',
+        benefit3: 'Lista zakupów z cenami w zł: nic zbędnego w koszyku',
+        longerCheaper1: 'Dłuższy okres,',
+        longerCheaper2: 'tańszy tydzień',
+        recommended: 'POLECAMY',
+        perWeek: 'tygodniowo',
+        plans: [
+          { id: '1m', title: '1 miesiąc', total: '49 zł', perWeek: '12 zł', oldWeek: '35 zł', badge: '', rec: false },
+          { id: '3m', title: '3 miesiące', total: '89 zł', perWeek: '7 zł', oldWeek: '25 zł', badge: '1 miesiąc gratis', rec: true },
+          { id: '12m', title: '12 miesięcy', total: '179 zł', perWeek: '3,50 zł', oldWeek: '15 zł', badge: '8 miesięcy gratis', rec: false }
+        ],
+        todayPay: (tot, t) => `Dzisiaj ${tot} za ${t}`,
+        giftBadge: 'Prezent do subskrypcji',
+        giftTitle: 'Książka na 200 przepisów',
+        giftSub: 'Otworzy się od razu po płatności',
+        agreeOffer: 'Zapoznałem/am się z regulaminem i zasadami subskrypcji',
+        agreeRodo: 'Wyrażam zgodę na przetwarzanie danych osobowych (RODO)',
+        toastAgree: 'Zaznacz zgodę z regulaminem i RODO',
+        payNowBtn: 'Zapłać (Otwórz podgląd wyniku)',
+        unlockedFor: (m) => `✓ Odblokowano dla ${m}`,
+        restartBtn: 'Zacznij od nowa',
+        basketInStore: (st) => `Koszyk w ${st}`,
+        economyBadge: (s) => `(oszczędność ${s} zł)`,
+        tabMenu: '📅 Menu 7 dni',
+        tabShop: (n) => `🛒 Lista (${n})`,
+        tabRecipes: '📖 Przepisy',
+        days: ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'],
+        bLabel: 'Śniadanie:',
+        lLabel: 'Obiad:',
+        dLabel: 'Kolacja:',
+        shopListTitle: (st) => `Lista zakupów · ${st}`,
+        shopListHint: 'Kliknij produkt, aby go odhaczyć w sklepie',
+        ingredientsLabel: 'Składniki:',
+        allergyLabels: {
+          nuts: 'Orzechy', gluten: 'Gluten', lactose: 'Laktoza', peanuts: 'Orzeszki ziemne',
+          seafood: 'Owoce morza', eggs: 'Jajka', honey: 'Miód', soy: 'Soja',
+          fish: 'Ryby', citrus: 'Cytrusy', sesame: 'Sezam'
+        },
+        dislikeLabels: {
+          mushrooms: 'Grzyby', onion: 'Cebula', garlic: 'Czosnek', olives: 'Oliwki',
+          eggplant: 'Bakłażan', cilantro: 'Kolendra', spicy: 'Ostre', sugar: 'Cukier'
+        },
+        applianceLabels: {
+          stove: 'Kuchenka', oven: 'Piekarnik', microwave: 'Mikrofalówka', multicooker: 'Multicooker',
+          airfryer: 'Airfryer', blender: 'Blender', steamer: 'Parowar', grill: 'Patelnia grillowa'
+        }
+      },
+      ru: {
+        brand: 'Лёгкость',
+        stepOf: (s) => `Шаг ${s} из 9`,
+        next: 'Далее',
+        calcBtn: 'Посчитать рацион',
+        stepLabels: {
+          1: 'Магазин',
+          2: 'Кто ест',
+          3: 'Приёмы пищи',
+          4: 'Бюджет',
+          5: 'Пол',
+          6: 'Тип питания',
+          7: 'Вкусы',
+          8: 'Аллергии',
+          9: 'Кухня'
+        },
+        promoKicker: 'Бонус к рациону',
+        promoTitle: 'Праздничный стол под твой бюджет',
+        promoSub: 'Меню, рецепты и список покупок в zł',
+        s1Title: 'Где покупаешь продукты?',
+        s1Sub: 'Соберём меню из того, что есть на полках в Польше.',
+        s2Title: 'Кто будет кушать?',
+        s2Sub: 'Учтём размер порций и объём закупки на неделю.',
+        adultsLabel: 'ВЗРОСЛЫЕ',
+        adultsHint: 'Влияет на размер порций и объём закупки',
+        kidsTitle: 'Есть дети?',
+        kidsSub: 'Порции меньше, меню мягче',
+        kidsCountLabel: 'Сколько детей?',
+        cookingFor: (n) => `Готовим на ${n} чел.`,
+        portionsPerCook: (n) => `Каждое блюдо — ${n} порц. за одну готовку.`,
+        s3Title: 'Сколько приёмов пищи в день?',
+        s3Sub: 'Отметь, что готовишь только себе, а что — на всю семью.',
+        youSection: 'ТЫ',
+        famSection: 'СЕМЬЯ',
+        meBreakfast: 'Завтрак',
+        meLunch: 'Обед',
+        meDinner: 'Ужин',
+        famBreakfast: 'Общие завтраки',
+        famLunch: 'Общие обеды',
+        famDinner: 'Общие ужины',
+        s4Title: 'Какой бюджет на продукты в неделю?',
+        s4Sub: (st) => `Подберём корзину в <strong>${st}</strong> так, чтобы оставался запас.`,
+        budgetKicker: 'НЕДЕЛЬНЫЙ БЮДЖЕТ (7 ДНЕЙ)',
+        perDayBadge: (x) => `≈ ${x} zł на человека в день`,
+        s5Title: 'Какой у тебя пол?',
+        s5Sub: 'Нужен для расчёта дневной нормы калорий.',
+        female: 'Женский',
+        male: 'Мужской',
+        s6Title: 'Какой у тебя тип питания?',
+        s6Sub: 'Это поможет подобрать подходящие блюда.',
+        diets: [
+          { id: 'omnivore', title: 'Всеядный', sub: 'Ем всё', emoji: '🥩' },
+          { id: 'pescatarian', title: 'Пескетарианец', sub: 'Рыба и морепродукты', emoji: '🐟' },
+          { id: 'vegetarian', title: 'Вегетарианец', sub: 'Без мяса и рыбы', emoji: '🥗' },
+          { id: 'vegan', title: 'Веган', sub: 'Только растительное', emoji: '🌱' }
+        ],
+        s7Title: 'Что тебе нравится?',
+        s7Sub: 'Свайпни вправо — нравится, влево — нет. Так мы соберём твою вкусовую карту.',
+        stampLike: 'Нравится ♥',
+        stampNope: 'Пропустить ✕',
+        kcalUnit: 'ккал · порция',
+        ofCount: (a, b) => `${a} из ${b}`,
+        s8Title: 'Аллергии и ограничения',
+        s8Sub: 'Отметь всё, что не должно попасть в меню.',
+        allergiesKicker: 'АЛЛЕРГИИ',
+        dislikesKicker: 'НЕ ЛЮБЛЮ',
+        s9Title: 'Что есть на кухне?',
+        s9Sub: 'Отметь всё, чем реально готовишь. Рецепты подберём только под это.',
+        toastOneAppliance: 'Оставьте хотя бы один прибор на кухне',
+        loadTitle: 'Почти готово...',
+        loadSub: 'Составляем список покупок в PLN',
+        loadSteps: (st) => [
+          'Сверяем твои настройки',
+          'Подбираем блюда под кухню',
+          `Считаем корзину по ценам ${st}`,
+          'Рацион готов'
+        ],
+        planReadyBadge: '✓ Рацион собран',
+        weeklyBasket: (c) => `Продукты на неделю: ${c} zł`,
+        adultsShort: (n) => `${n} взр.`,
+        kidsShort: (n) => ` · ${n} дет.`,
+        savedBudget: (s) => `остаётся ${s} zł от бюджета`,
+        lockedNote: '🔒 Меню и список откроются после оплаты',
+        emailTitle: 'Куда отправить рацион и книгу рецептов?',
+        emailSub: (st) => `Пришлём на эту почту доступ к меню на 7 дней, список покупок в ${st} и книгу рецептов в подарок.`,
+        emailLabel: 'Почта',
+        emailHint: 'Проверь, что без опечаток.',
+        newsCheck: 'Хочу получать письма с сезонными рецептами и акциями польских супермаркетов',
+        continueBtn: 'Продолжить',
+        toastBadEmail: 'Введите корректный адрес электронной почты',
+        discount80: 'Скидка 80 %',
+        personalAccess: 'персональный доступ',
+        getBtn: 'Получить',
+        paywallHeadline1: 'Экономь на продуктах,',
+        paywallHeadline2: 'а не на вкусе',
+        benefit1: 'Новое меню на 7 дней каждую неделю под твой бюджет',
+        benefit2: 'Вкусная домашняя еда из обычных польских продуктов',
+        benefit3: 'Список покупок с ценами в zł: ничего лишнего в корзине',
+        longerCheaper1: 'Дольше срок,',
+        longerCheaper2: 'дешевле неделя',
+        recommended: 'РЕКОМЕНДУЕМ',
+        perWeek: 'в неделю',
+        plans: [
+          { id: '1m', title: '1 месяц', total: '49 zł', perWeek: '12 zł', oldWeek: '35 zł', badge: '', rec: false },
+          { id: '3m', title: '3 месяца', total: '89 zł', perWeek: '7 zł', oldWeek: '25 zł', badge: '1 месяц бесплатно', rec: true },
+          { id: '12m', title: '12 месяцев', total: '179 zł', perWeek: '3.50 zł', oldWeek: '15 zł', badge: '8 месяцев бесплатно', rec: false }
+        ],
+        todayPay: (tot, t) => `Сегодня ${tot} за ${t}`,
+        giftBadge: 'Подарок к подписке',
+        giftTitle: 'Книга на 200 рецептов',
+        giftSub: 'Откроется сразу после оплаты',
+        agreeOffer: 'Я ознакомился с офертой и правилами подписки',
+        agreeRodo: 'Даю согласие на обработку персональных данных (RODO)',
+        toastAgree: 'Отметьте согласие с офертой и RODO',
+        payNowBtn: 'Оплатить (Открыть демо-результат)',
+        unlockedFor: (m) => `✓ Открыто для ${m}`,
+        restartBtn: 'Пройти заново',
+        basketInStore: (st) => `Корзина в ${st}`,
+        economyBadge: (s) => `(экономия ${s} zł)`,
+        tabMenu: '📅 Меню 7 дней',
+        tabShop: (n) => `🛒 Список (${n})`,
+        tabRecipes: '📖 Рецепты',
+        days: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'],
+        bLabel: 'Завтрак:',
+        lLabel: 'Обед:',
+        dLabel: 'Ужин:',
+        shopListTitle: (st) => `Список покупок · ${st}`,
+        shopListHint: 'Нажмите на продукт, чтобы вычеркнуть в магазине',
+        ingredientsLabel: 'Продукты:',
+        allergyLabels: {
+          nuts: 'Орехи', gluten: 'Глютен', lactose: 'Лактоза', peanuts: 'Арахис',
+          seafood: 'Морепродукты', eggs: 'Яйца', honey: 'Мёд', soy: 'Соя',
+          fish: 'Рыба', citrus: 'Цитрусовые', sesame: 'Кунжут'
+        },
+        dislikeLabels: {
+          mushrooms: 'Грибы', onion: 'Лук', garlic: 'Чеснок', olives: 'Оливки',
+          eggplant: 'Баклажаны', cilantro: 'Кинза', spicy: 'Острое', sugar: 'Сахар'
+        },
+        applianceLabels: {
+          stove: 'Плита', oven: 'Духовка', microwave: 'Микроволновка', multicooker: 'Мультиварка',
+          airfryer: 'Аэрогриль', blender: 'Блендер', steamer: 'Пароварка', grill: 'Сковорода-гриль'
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. ФИРМЕННЫЕ SVG-ЛОГОТИПЫ 12 ПОЛЬСКИХ СУПЕРМАРКЕТОВ
+    // =========================================================================
+    function getStoreLogoSvg(id) {
+      const logos = {
+        biedronka: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#FFDD00"/>
+            <ellipse cx="24" cy="27" rx="12" ry="13" fill="#E30613"/>
+            <circle cx="24" cy="14" r="6" fill="#1E1B18"/>
+            <line x1="24" y1="15" x2="24" y2="40" stroke="#1E1B18" stroke-width="2"/>
+            <circle cx="19" cy="23" r="2.2" fill="#1E1B18"/><circle cx="29" cy="23" r="2.2" fill="#1E1B18"/>
+            <circle cx="18" cy="30" r="2.2" fill="#1E1B18"/><circle cx="30" cy="30" r="2.2" fill="#1E1B18"/>
+            <circle cx="22" cy="12.5" r="1.2" fill="#FFF"/><circle cx="26" cy="12.5" r="1.2" fill="#FFF"/>
+          </svg>`,
+        lidl: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#0050AA"/>
+            <circle cx="24" cy="24" r="16" fill="#FFF000" stroke="#E60A14" stroke-width="2.5"/>
+            <text x="24" y="28" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="#0050AA">LIDL</text>
+          </svg>`,
+        dino: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#D61F26"/>
+            <rect x="6" y="13" width="36" height="22" rx="8" fill="#FFFFFF"/>
+            <text x="24" y="28" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="12" fill="#D61F26">dino</text>
+          </svg>`,
+        auchan: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#E2001A"/>
+            <path d="M16 27c2-8 10-11 16-7-3 1-5 3-5 6 3 0 5 1 6 3-5 3-13 2-17-2z" fill="#FFFFFF"/>
+            <circle cx="27" cy="17" r="3" fill="#84CC16"/>
+            <text x="24" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="8" fill="#FFFFFF">Auchan</text>
+          </svg>`,
+        carrefour: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#FFFFFF"/>
+            <path d="M22 12L10 24l12 12V28l-4-4 4-4v-8z" fill="#E30613"/>
+            <path d="M26 12l12 12-12 12v-8l4-4-4-4v-8z" fill="#004E9E"/>
+          </svg>`,
+        netto: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#FFD100"/>
+            <path d="M16 33v-7l-3-2 3-5h5l3 4h6l2-3 3 3-2 4v6h-3v-4h-10v4h-4z" fill="#1E1B18"/>
+            <text x="24" y="14" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="8.5" fill="#1E1B18">NETTO</text>
+          </svg>`,
+        kaufland: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#E10915"/>
+            <rect x="13" y="13" width="22" height="22" fill="#FFFFFF"/>
+            <rect x="16" y="16" width="7" height="7" fill="#E10915"/>
+            <rect x="16" y="25" width="7" height="7" fill="#E10915"/>
+            <polygon points="25,16 32,16 25,23" fill="#E10915"/>
+            <polygon points="25,25 32,32 25,32" fill="#E10915"/>
+          </svg>`,
+        zabka: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#006837"/>
+            <circle cx="19" cy="18" r="4" fill="#A3E635"/>
+            <circle cx="29" cy="18" r="4" fill="#A3E635"/>
+            <circle cx="19" cy="18" r="1.8" fill="#1E1B18"/>
+            <circle cx="29" cy="18" r="1.8" fill="#1E1B18"/>
+            <path d="M14 27c4 6 16 6 20 0" stroke="#A3E635" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+          </svg>`,
+        stokrotka: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#1F8A4C"/>
+            <circle cx="24" cy="15" r="4.5" fill="#FFFFFF"/>
+            <circle cx="24" cy="33" r="4.5" fill="#FFFFFF"/>
+            <circle cx="15" cy="24" r="4.5" fill="#FFFFFF"/>
+            <circle cx="33" cy="24" r="4.5" fill="#FFFFFF"/>
+            <circle cx="18" cy="18" r="4" fill="#FFFFFF"/>
+            <circle cx="30" cy="30" r="4" fill="#FFFFFF"/>
+            <circle cx="30" cy="18" r="4" fill="#FFFFFF"/>
+            <circle cx="18" cy="30" r="4" fill="#FFFFFF"/>
+            <circle cx="24" cy="24" r="5" fill="#FACC15"/>
+          </svg>`,
+        polomarket: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#E31E24"/>
+            <circle cx="24" cy="24" r="15" fill="#FFD100"/>
+            <text x="24" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="9.5" fill="#E31E24">POLO</text>
+          </svg>`,
+        lewiatan: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#0054A6"/>
+            <path d="M12 31c6-12 18-12 24 0" stroke="#FACC15" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <text x="24" y="22" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#FFFFFF">L</text>
+          </svg>`,
+        eleclerc: `
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="14" fill="#0055A5"/>
+            <circle cx="24" cy="24" r="14" fill="#FFFFFF"/>
+            <circle cx="22" cy="24" r="7" fill="#0055A5"/>
+            <polygon points="27,16 36,24 27,32" fill="#F97316"/>
+          </svg>`
+      };
+      return logos[id] || logos.biedronka;
+    }
+
+    const STORES = [
+      { id: 'biedronka', name: 'Biedronka', priceFactor: 0.91 },
+      { id: 'lidl', name: 'Lidl', priceFactor: 0.94 },
+      { id: 'dino', name: 'Dino', priceFactor: 0.93 },
+      { id: 'auchan', name: 'Auchan', priceFactor: 0.94 },
+      { id: 'carrefour', name: 'Carrefour', priceFactor: 1.03 },
+      { id: 'netto', name: 'Netto', priceFactor: 0.94 },
+      { id: 'kaufland', name: 'Kaufland', priceFactor: 0.96 },
+      { id: 'zabka', name: 'Żabka', priceFactor: 1.15 },
+      { id: 'stokrotka', name: 'Stokrotka', priceFactor: 1.02 },
+      { id: 'polomarket', name: 'Polomarket', priceFactor: 1.00 },
+      { id: 'lewiatan', name: 'Lewiatan', priceFactor: 1.04 },
+      { id: 'eleclerc', name: 'E.Leclerc', priceFactor: 0.98 }
+    ];
+
+    // =========================================================================
+    // 3. АППЕТИТНЫЕ МНОГОСЛОЙНЫЕ SVG-ИЛЛЮСТРАЦИИ 12 БЛЮД
+    // =========================================================================
+    function getDishIllustration(art) {
+      const svgs = {
+        chicken_buckwheat: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <ellipse cx="70" cy="78" rx="52" ry="44" fill="rgba(0,0,0,0.25)"/>
+            <circle cx="70" cy="72" r="50" fill="#FFFDF9"/>
+            <circle cx="70" cy="72" r="41" fill="#F5EFE6" stroke="#E6DDD0" stroke-width="1.5"/>
+            <ellipse cx="56" cy="64" rx="22" ry="14" transform="rotate(-14 56 64)" fill="#D98A3C"/>
+            <path d="M43 62l21-5M46 69l20-5M50 75l17-4" stroke="#7C3F18" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="85" cy="80" r="15" fill="#785233"/>
+            <circle cx="82" cy="77" r="2" fill="#52351E"/><circle cx="89" cy="82" r="2" fill="#52351E"/><circle cx="84" cy="85" r="2" fill="#52351E"/>
+            <circle cx="88" cy="54" r="9" fill="#22C55E"/><circle cx="95" cy="61" r="7" fill="#16A34A"/>
+            <circle cx="74" cy="48" r="6" fill="#EF4444"/><circle cx="66" cy="88" r="5" fill="#F97316"/>
+          </svg>`,
+        salmon_jasmine: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <ellipse cx="70" cy="78" rx="52" ry="44" fill="rgba(0,0,0,0.25)"/>
+            <circle cx="70" cy="72" r="50" fill="#FFFDF9"/>
+            <circle cx="70" cy="72" r="41" fill="#F5EFE6"/>
+            <rect x="40" y="54" width="56" height="24" rx="10" transform="rotate(-8 40 54)" fill="#FB7185"/>
+            <path d="M49 53l4 23M60 51l4 23M71 49l4 23M82 47l4 23" stroke="#FFE4E6" stroke-width="2.2"/>
+            <path d="M48 86c6-12 24-12 30 0-6 9-24 9-30 0z" fill="#FFFFFF"/>
+            <circle cx="90" cy="78" r="9" fill="#16A34A"/><circle cx="98" cy="72" r="7" fill="#22C55E"/>
+            <path d="M84 44l12 7-12 5z" fill="#FACC15"/>
+          </svg>`,
+        beef_stew: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <ellipse cx="70" cy="78" rx="52" ry="44" fill="rgba(0,0,0,0.25)"/>
+            <circle cx="70" cy="72" r="50" fill="#FFFDF9"/>
+            <circle cx="70" cy="72" r="41" fill="#EFE5D8"/>
+            <rect x="46" y="52" width="21" height="17" rx="6" fill="#6B2D1E"/>
+            <rect x="70" y="56" width="20" height="16" rx="6" fill="#592215"/>
+            <rect x="55" y="73" width="22" height="17" rx="6" fill="#7C3626"/>
+            <circle cx="46" cy="77" r="6" fill="#F97316"/><circle cx="85" cy="79" r="6" fill="#EA580C"/>
+            <circle cx="67" cy="46" r="4.5" fill="#22C55E"/><circle cx="82" cy="49" r="4" fill="#22C55E"/><circle cx="45" cy="64" r="4" fill="#16A34A"/>
+          </svg>`,
+        oatmeal_pb: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <ellipse cx="70" cy="84" rx="48" ry="32" fill="rgba(0,0,0,0.25)"/>
+            <path d="M26 66h88c0 24-19 42-44 42S26 90 26 66z" fill="#FFFFFF"/>
+            <ellipse cx="70" cy="66" rx="44" ry="15" fill="#E6D2B5"/>
+            <circle cx="54" cy="64" r="7" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+            <circle cx="68" cy="61" r="7" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+            <circle cx="82" cy="64" r="7" fill="#FEF08A" stroke="#EAB308" stroke-width="1.5"/>
+            <ellipse cx="68" cy="71" rx="11" ry="5" fill="#B45309"/>
+            <circle cx="52" cy="72" r="4" fill="#1E3A8A"/><circle cx="86" cy="71" r="4.5" fill="#E11D48"/>
+          </svg>`,
+        shakshuka: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <rect x="108" y="68" width="24" height="8" rx="4" fill="#292524"/>
+            <circle cx="66" cy="72" r="48" fill="#1C1917"/>
+            <circle cx="66" cy="72" r="41" fill="#DC2626"/>
+            <circle cx="54" cy="64" r="13" fill="#FFFBEB"/>
+            <circle cx="54" cy="64" r="6.5" fill="#F59E0B"/>
+            <circle cx="80" cy="76" r="13" fill="#FFFBEB"/>
+            <circle cx="80" cy="76" r="6.5" fill="#F59E0B"/>
+            <circle cx="68" cy="52" r="4" fill="#22C55E"/><circle cx="48" cy="84" r="4" fill="#16A34A"/><circle cx="84" cy="55" r="3.5" fill="#22C55E"/>
+          </svg>`,
+        pasta_turkey: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="72" r="50" fill="#FFFDF9"/>
+            <circle cx="70" cy="72" r="41" fill="#F5EFE6"/>
+            <path d="M40 76c10-22 50-22 60 0-10 18-50 18-60 0z" fill="#D97706"/>
+            <path d="M46 72c15-14 33-14 48 0" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+            <rect x="54" y="58" width="14" height="11" rx="4" fill="#FDE68A"/>
+            <rect x="73" y="61" width="14" height="11" rx="4" fill="#FCD34D"/>
+            <circle cx="52" cy="76" r="5.5" fill="#EF4444"/><circle cx="86" cy="75" r="5.5" fill="#EF4444"/>
+            <circle cx="69" cy="53" r="4" fill="#16A34A"/>
+          </svg>`,
+        zucchini_pancakes: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="72" r="50" fill="#FFFDF9"/>
+            <circle cx="70" cy="72" r="41" fill="#F5EFE6"/>
+            <ellipse cx="58" cy="78" rx="22" ry="13" fill="#65A30D"/>
+            <ellipse cx="78" cy="68" rx="22" ry="13" fill="#84CC16"/>
+            <ellipse cx="66" cy="59" rx="20" ry="12" fill="#A3E635"/>
+            <ellipse cx="66" cy="57" rx="9" ry="5" fill="#FFFFFF"/>
+            <path d="M62 56l8 2M68 54l-4 5" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>`,
+        chickpea_curry: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <path d="M26 66h88c0 24-19 42-44 42S26 90 26 66z" fill="#FFFFFF"/>
+            <ellipse cx="70" cy="66" rx="44" ry="15" fill="#F59E0B"/>
+            <circle cx="56" cy="65" r="5" fill="#FEF08A"/><circle cx="67" cy="62" r="5" fill="#FDE047"/>
+            <circle cx="78" cy="66" r="5" fill="#FEF08A"/><circle cx="63" cy="70" r="4.5" fill="#FDE047"/>
+            <path d="M66 56c4-4 10-2 12 2-4 3-10 2-12-2z" fill="#16A34A"/>
+          </svg>`,
+        pumpkin_soup: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <path d="M26 66h88c0 24-19 42-44 42S26 90 26 66z" fill="#FFFDF9"/>
+            <ellipse cx="70" cy="66" rx="44" ry="15" fill="#EA580C"/>
+            <path d="M54 66c8-5 24-5 32 0" stroke="#FFFBEB" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <ellipse cx="64" cy="65" rx="3.5" ry="2" fill="#15803D"/><ellipse cx="75" cy="67" rx="3.5" ry="2" fill="#15803D"/>
+          </svg>`,
+        greek_salad: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="72" r="50" fill="#FFFDF9"/>
+            <circle cx="70" cy="72" r="41" fill="#ECFCCB"/>
+            <circle cx="54" cy="62" r="9" fill="#EF4444"/><circle cx="84" cy="76" r="9" fill="#EF4444"/>
+            <circle cx="82" cy="58" r="8" fill="#22C55E"/><circle cx="52" cy="79" r="8" fill="#16A34A"/>
+            <rect x="62" y="62" width="15" height="14" rx="3" fill="#FFFFFF" stroke="#E5E7EB"/>
+            <ellipse cx="68" cy="84" rx="5" ry="3.5" fill="#1E1B18"/><ellipse cx="67" cy="51" rx="5" ry="3.5" fill="#1E1B18"/>
+          </svg>`,
+        cottage_radish: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="72" r="50" fill="#FFFDF9"/>
+            <circle cx="70" cy="72" r="41" fill="#F5EFE6"/>
+            <ellipse cx="70" cy="74" rx="28" ry="20" fill="#FFFFFF"/>
+            <circle cx="58" cy="68" r="7" fill="#F43F5E"/><circle cx="58" cy="68" r="4.5" fill="#FFE4E6"/>
+            <circle cx="81" cy="72" r="7" fill="#F43F5E"/><circle cx="81" cy="72" r="4.5" fill="#FFE4E6"/>
+            <path d="M64 62l12 8M74 60l-10 10M66 76l10 5" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+        mushroom_risotto: `
+          <svg width="160" height="160" viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="72" r="50" fill="#FFFDF9"/>
+            <ellipse cx="70" cy="75" rx="36" ry="26" fill="#FEF3C7"/>
+            <path d="M50 68c0-7 12-7 12 0h-4v5h-4v-5h-4z" fill="#78716C"/>
+            <path d="M76 66c0-7 12-7 12 0h-4v5h-4v-5h-4z" fill="#57534E"/>
+            <path d="M63 79c0-7 12-7 12 0h-4v5h-4v-5h-4z" fill="#78716C"/>
+            <circle cx="69" cy="60" r="3.5" fill="#16A34A"/><circle cx="57" cy="81" r="3" fill="#22C55E"/>
+          </svg>`
+      };
+      return svgs[art] || svgs.chicken_buckwheat;
+    }
+
+    // =========================================================================
+    // 4. БАЗА 12 БЛЮД (ДВУЯЗЫЧНАЯ + РЕАЛЬНЫЕ ПОЛЬСКИЕ ПРОДУКТЫ + PHOTOURl)
+    // =========================================================================
+    const DISHES = [
+      {
+        id: 'dish_1',
+        photoUrl: 'images/dishes/dish-1.jpg',
+        art: 'chicken_buckwheat',
+        gradient: 'linear-gradient(145deg, #9A3412, #292524)',
+        kcal: 410,
+        timePl: '25 min',
+        timeRu: '25 мин',
+        diet: ['omnivore'],
+        allergens: [],
+        dislikes: [],
+        baseCostPln: 10.5,
+        title: { pl: 'Kurczak pieczony z warzywami i kaszą gryczaną', ru: 'Запечённая курица с овощами и гречкой' },
+        category: { pl: 'Mięso i drób', ru: 'Мясо и птица' },
+        ingredients: {
+          pl: ['Pierś z kurczaka — 350 g', 'Kasza gryczana — 160 g', 'Papryka czerwona — 1 szt.', 'Cukinia — 200 g'],
+          ru: ['Куриная грудка — 350 г', 'Гречневая крупа — 160 г', 'Красный перец — 1 шт.', 'Кабачок — 200 г']
+        },
+        steps: {
+          pl: 'Pokrój kurczaka i warzywa, skrop oliwą, dopraw ziołami i piecz 22 min w 190°C. Podawaj z ugotowaną kaszą gryczaną.',
+          ru: 'Нарежьте курицу и овощи, сбрызните маслом, посыпьте травами и запекайте 22 мин при 190°C. Подавайте с гречкой.'
+        }
+      },
+      {
+        id: 'dish_2',
+        photoUrl: 'images/dishes/dish-2.jpg',
+        art: 'salmon_jasmine',
+        gradient: 'linear-gradient(145deg, #881337, #1C1917)',
+        kcal: 485,
+        timePl: '25 min',
+        timeRu: '25 мин',
+        diet: ['omnivore', 'pescatarian'],
+        allergens: ['fish'],
+        dislikes: [],
+        baseCostPln: 18.9,
+        title: { pl: 'Łosoś z ryżem jaśminowym i brokułami', ru: 'Лосось с жасминовым рисом и брокколи' },
+        category: { pl: 'Ryby i owoce morza', ru: 'Рыба и морепродукты' },
+        ingredients: {
+          pl: ['Filet z łososia — 280 g', 'Ryż jaśminowy — 150 g', 'Brokuł świeży — 1 szt.', 'Cytryna — 0,5 szt.'],
+          ru: ['Филе лосося — 280 г', 'Рис жасмин — 150 г', 'Свежая брокколи — 1 шт.', 'Лимон — 0,5 шт.']
+        },
+        steps: {
+          pl: 'Upiecz łososia z sokiem z cytryny (18 min, 185°C). Ugotuj ryż jaśminowy oraz różyczki brokuła na parze lub w wodzie.',
+          ru: 'Запеките лосося с соком лимона (18 мин, 185°C). Отварите рис жасмин и соцветия брокколи.'
+        }
+      },
+      {
+        id: 'dish_3',
+        photoUrl: 'images/dishes/dish-3.jpg',
+        art: 'beef_stew',
+        gradient: 'linear-gradient(145deg, #78350F, #292524)',
+        kcal: 445,
+        timePl: '35 min',
+        timeRu: '35 мин',
+        diet: ['omnivore'],
+        allergens: [],
+        dislikes: ['onion'],
+        baseCostPln: 15.2,
+        title: { pl: 'Wołowina duszona z warzywami', ru: 'Тушёная говядина с овощами' },
+        category: { pl: 'Mięso i drób', ru: 'Мясо и птица' },
+        ingredients: {
+          pl: ['Wołowina gulaszowa — 320 g', 'Marchew — 2 szt.', 'Ziemniaki — 350 g', 'Cebula — 1 szt.'],
+          ru: ['Говядина гуляшная — 320 г', 'Морковь — 2 шт.', 'Картофель — 350 г', 'Лук — 1 шт.']
+        },
+        steps: {
+          pl: 'Podsmaż kostki wołowiny na patelni, dodaj marchew, ziemniaki i bulion. Duś pod przykryciem ok. 25 minut do miękkości.',
+          ru: 'Обжарьте кусочки говядины, добавьте морковь, картофель и немного воды. Тушите под крышкой 25 минут.'
+        }
+      },
+      {
+        id: 'dish_4',
+        photoUrl: 'images/dishes/dish-4.jpg',
+        art: 'oatmeal_pb',
+        gradient: 'linear-gradient(145deg, #B45309, #451A03)',
+        kcal: 360,
+        timePl: '10 min',
+        timeRu: '10 мин',
+        diet: ['omnivore', 'pescatarian', 'vegetarian', 'vegan'],
+        allergens: ['gluten', 'peanuts'],
+        dislikes: ['sugar'],
+        baseCostPln: 5.8,
+        title: { pl: 'Owsianka z bananem i masłem orzechowym', ru: 'Овсянка с бананом и арахисовой пастой' },
+        category: { pl: 'Produkty sypkie i śniadanie', ru: 'Бакалея и завтраки' },
+        ingredients: {
+          pl: ['Płatki owsiane górskie — 120 g', 'Banan dojrzały — 2 szt.', 'Masło orzechowe 100% — 2 łyżki', 'Borówki — 80 g'],
+          ru: ['Овсяные хлопья — 120 г', 'Спелый банан — 2 шт.', 'Арахисовая паста 100% — 2 ст. л.', 'Голубика — 80 г']
+        },
+        steps: {
+          pl: 'Ugotuj płatki owsiane na wodzie lub napoju roślinnym (6 min). Udekoruj plasterkami banana, masłem orzechowym i borówkami.',
+          ru: 'Сварите овсяные хлопья (6 мин). Сверху выложите кружочки банана, арахисовую пасту и ягоды.'
+        }
+      },
+      {
+        id: 'dish_5',
+        photoUrl: 'images/dishes/dish-5.jpg',
+        art: 'shakshuka',
+        gradient: 'linear-gradient(145deg, #991B1B, #292524)',
+        kcal: 340,
+        timePl: '15 min',
+        timeRu: '15 мин',
+        diet: ['omnivore', 'pescatarian', 'vegetarian'],
+        allergens: ['eggs'],
+        dislikes: ['onion', 'garlic'],
+        baseCostPln: 7.9,
+        title: { pl: 'Szakszuka z jajkami i pomidorami', ru: 'Шакшука с яйцами и томатами' },
+        category: { pl: 'Nabiał i jajka', ru: 'Молочка и яйца' },
+        ingredients: {
+          pl: ['Jajka z wolnego wybiegu — 4 szt.', 'Pomidory krojone w puszce — 300 g', 'Papryka czerwona — 1 szt.', 'Czosnek — 1 ząbek'],
+          ru: ['Яйца — 4 шт.', 'Резаные томаты в банке — 300 г', 'Красный перец — 1 шт.', 'Чеснок — 1 зубчик']
+        },
+        steps: {
+          pl: 'Podduś pokrojoną paprykę z pomidorami przez 7 minut, wbij jajka bezpośrednio do sosu i duś pod przykryciem 5 minut.',
+          ru: 'Потушите перец с томатами 7 минут, разбейте сверху яйца и готовьте под крышкой 5 минут.'
+        }
+      },
+      {
+        id: 'dish_6',
+        photoUrl: 'images/dishes/dish-6.jpg',
+        art: 'pasta_turkey',
+        gradient: 'linear-gradient(145deg, #9A3412, #1C1917)',
+        kcal: 455,
+        timePl: '20 min',
+        timeRu: '20 мин',
+        diet: ['omnivore'],
+        allergens: ['gluten'],
+        dislikes: [],
+        baseCostPln: 11.4,
+        title: { pl: 'Makaron pełnoziarnisty z indykiem', ru: 'Цельнозерновая паста с индейкой' },
+        category: { pl: 'Mięso i drób', ru: 'Мясо и птица' },
+        ingredients: {
+          pl: ['Makaron pełnoziarnisty — 200 g', 'Filet z piersi indyka — 300 g', 'Pomidorki koktajlowe — 150 g', 'Szpinak świeży — 80 g'],
+          ru: ['Цельнозерновые макароны — 200 г', 'Филе индейки — 300 г', 'Томаты черри — 150 г', 'Свежий шпинат — 80 г']
+        },
+        steps: {
+          pl: 'Ugotuj makaron al dente. Na patelni podsmaż paski indyka, dodaj pomidorki, szpinak i wymieszaj z makaronem.',
+          ru: 'Отварите пасту al dente. Обжарьте кусочки индейки, добавьте черри, шпинат и смешайте с пастой.'
+        }
+      },
+      {
+        id: 'dish_7',
+        photoUrl: 'images/dishes/dish-7.jpg',
+        art: 'zucchini_pancakes',
+        gradient: 'linear-gradient(145deg, #3F6212, #1C1917)',
+        kcal: 330,
+        timePl: '20 min',
+        timeRu: '20 мин',
+        diet: ['omnivore', 'pescatarian', 'vegetarian'],
+        allergens: ['eggs', 'gluten', 'lactose'],
+        dislikes: [],
+        baseCostPln: 7.4,
+        title: { pl: 'Placki z cukinii z jogurtem', ru: 'Оладьи из кабачков с йогуртом' },
+        category: { pl: 'Warzywa i owoce', ru: 'Овощи и фрукты' },
+        ingredients: {
+          pl: ['Cukinia świeża — 500 g', 'Jajko — 1 szt.', 'Mąka pszenna — 80 g', 'Jogurt naturalny gęsty — 150 g'],
+          ru: ['Свежий кабачок — 500 г', 'Яйцо — 1 шт.', 'Пшеничная мука — 80 г', 'Густой натуральный йогурт — 150 г']
+        },
+        steps: {
+          pl: 'Zetrzyj cukinię, odciśnij nadmiar wody, wymieszaj z jajkiem i mąką. Smaż złociste placki i podawaj z jogurtem.',
+          ru: 'Натрите кабачок, отожмите сок, смешайте с яйцом и мукой. Обжарьте оладьи и подавайте с йогуртом.'
+        }
+      },
+      {
+        id: 'dish_8',
+        photoUrl: 'images/dishes/dish-8.jpg',
+        art: 'chickpea_curry',
+        gradient: 'linear-gradient(145deg, #B45309, #292524)',
+        kcal: 425,
+        timePl: '20 min',
+        timeRu: '20 мин',
+        diet: ['omnivore', 'pescatarian', 'vegetarian', 'vegan'],
+        allergens: [],
+        dislikes: ['spicy', 'cilantro'],
+        baseCostPln: 9.8,
+        title: { pl: 'Curry z ciecierzycą i mlekiem kokosowym', ru: 'Карри с нутом и кокосовым молоком' },
+        category: { pl: 'Produkty sypkie i śniadanie', ru: 'Бакалея и консервы' },
+        ingredients: {
+          pl: ['Ciecierzyca konserwowa — 1 puszka', 'Mleko kokosowe — 200 ml', 'Passata pomidorowa — 150 ml', 'Ryż basmati — 140 g'],
+          ru: ['Нут консервированный — 1 банка', 'Кокосовое молоко — 200 мл', 'Томатная пассата — 150 мл', 'Рис басмати — 140 г']
+        },
+        steps: {
+          pl: 'Podgrzej ciecierzycę z passatą, mlekiem kokosowym i przyprawą curry przez 12 minut. Podawaj z ugotowanym ryżem.',
+          ru: 'Протушите нут с пассатой, кокосовым молоком и специей карри 12 минут. Подавайте с рисом.'
+        }
+      },
+      {
+        id: 'dish_9',
+        photoUrl: 'images/dishes/dish-9.jpg',
+        art: 'pumpkin_soup',
+        gradient: 'linear-gradient(145deg, #C2410C, #292524)',
+        kcal: 290,
+        timePl: '25 min',
+        timeRu: '25 мин',
+        diet: ['omnivore', 'pescatarian', 'vegetarian', 'vegan'],
+        allergens: [],
+        dislikes: ['onion'],
+        baseCostPln: 6.9,
+        title: { pl: 'Zupa krem z dyni', ru: 'Тыквенный суп-пюре' },
+        category: { pl: 'Warzywa i owoce', ru: 'Овощи и фрукты' },
+        ingredients: {
+          pl: ['Dynia Hokkaido — 500 g', 'Marchew — 1 szt.', 'Ziemniak — 1 szt.', 'Pestki dyni — 20 g'],
+          ru: ['Тыква Хоккайдо — 500 г', 'Морковь — 1 шт.', 'Картофель — 1 шт.', 'Тыквенные семечки — 20 г']
+        },
+        steps: {
+          pl: 'Ugotuj pokrojoną dynię, marchew i ziemniaka w bulionie warzywnym (18 min), zmiksuj na gładki krem i posyp pestkami.',
+          ru: 'Отварите нарезанную тыкву, морковь и картофель (18 мин), взбейте блендером до крема и посыпьте семечками.'
+        }
+      },
+      {
+        id: 'dish_10',
+        photoUrl: 'images/dishes/dish-10.jpg',
+        art: 'greek_salad',
+        gradient: 'linear-gradient(145deg, #065F46, #1C1917)',
+        kcal: 345,
+        timePl: '10 min',
+        timeRu: '10 мин',
+        diet: ['omnivore', 'pescatarian', 'vegetarian'],
+        allergens: ['lactose'],
+        dislikes: ['olives', 'onion'],
+        baseCostPln: 9.5,
+        title: { pl: 'Sałatka grecka z fetą', ru: 'Греческий салат с сыром фета' },
+        category: { pl: 'Warzywa i owoce', ru: 'Овощи и зелень' },
+        ingredients: {
+          pl: ['Ser typu Feta — 150 g', 'Pomidory malinowe — 250 g', 'Ogórek zielony — 1 szt.', 'Oliwki czarne — 60 g'],
+          ru: ['Сыр Фета — 150 г', 'Розовые томаты — 250 г', 'Свежий огурец — 1 шт.', 'Чёрные оливки — 60 г']
+        },
+        steps: {
+          pl: 'Pokrój warzywa w dużą kostkę, dodaj oliwki i kostki sera feta. Skrop oliwą z oliwek i posyp suszonym oregano.',
+          ru: 'Нарежьте овощи крупными кубиками, добавьте оливки и фету. Заправьте оливковым маслом и орегано.'
+        }
+      },
+      {
+        id: 'dish_11',
+        photoUrl: 'images/dishes/dish-11.jpg',
+        art: 'cottage_radish',
+        gradient: 'linear-gradient(145deg, #BE185D, #292524)',
+        kcal: 280,
+        timePl: '10 min',
+        timeRu: '10 мин',
+        diet: ['omnivore', 'pescatarian', 'vegetarian'],
+        allergens: ['lactose'],
+        dislikes: ['onion'],
+        baseCostPln: 6.4,
+        title: { pl: 'Twarożek ze szczypiorkiem i rzodkiewką', ru: 'Творожок с зелёным луком и редисом' },
+        category: { pl: 'Nabiał i jajka', ru: 'Молочка и яйца' },
+        ingredients: {
+          pl: ['Twaróg półtłusty — 250 g', 'Rzodkiewka — 1 pęczek', 'Szczypiorek — 1 pęczek', 'Śmietana 18% lub jogurt — 3 łyżki'],
+          ru: ['Полужирный творог — 250 г', 'Редис — 1 пучок', 'Зелёный лук — 1 пучок', 'Сметана 18% или йогурт — 3 ст. л.']
+        },
+        steps: {
+          pl: 'Rozgnieć twaróg ze śmietaną, dodaj pokrojoną w plasterki rzodkiewkę i posiekany szczypiorek. Dopraw solą i pieprzem.',
+          ru: 'Разомните творог со сметаной, добавьте тонкие кружочки редиса и нарезанный зелёный лук.'
+        }
+      },
+      {
+        id: 'dish_12',
+        photoUrl: 'images/dishes/dish-12.jpg',
+        art: 'mushroom_risotto',
+        gradient: 'linear-gradient(145deg, #713F12, #1C1917)',
+        kcal: 430,
+        timePl: '30 min',
+        timeRu: '30 мин',
+        diet: ['omnivore', 'pescatarian', 'vegetarian', 'vegan'],
+        allergens: [],
+        dislikes: ['mushrooms', 'onion'],
+        baseCostPln: 9.2,
+        title: { pl: 'Risotto z grzybami', ru: 'Ризотто с грибами' },
+        category: { pl: 'Produkty sypkie i śniadanie', ru: 'Бакалея и крупы' },
+        ingredients: {
+          pl: ['Ryż Arborio — 180 g', 'Pieczarki świeże — 250 g', 'Bulion warzywny — 500 ml', 'Natka pietruszki — 0,5 pęczka'],
+          ru: ['Рис Арборио — 180 г', 'Свежие шампиньоны — 250 г', 'Овощной бульон — 500 мл', 'Петрушка — 0,5 пучка']
+        },
+        steps: {
+          pl: 'Podsmaż pokrojone pieczarki, wsyp ryż Arborio i stopniowo dolewaj gorący bulion, mieszając aż ryż stanie się kremowy.',
+          ru: 'Обжарьте нарезанные грибы, всыпьте рис Арборио и постепенно подливайте горячий бульон до кремовой текстуры.'
+        }
+      }
+    ];
+
+    const ALLERGY_IDS = ['nuts', 'gluten', 'lactose', 'peanuts', 'seafood', 'eggs', 'honey', 'soy', 'fish', 'citrus', 'sesame'];
+    const ALLERGY_EMOJIS = {
+      nuts: '🌰', gluten: '🌾', lactose: '🥛', peanuts: '🥜', seafood: '🦐',
+      eggs: '🥚', honey: '🍯', soy: '🫘', fish: '🐟', citrus: '🍊', sesame: '🥯'
+    };
+
+    const DISLIKE_IDS = ['mushrooms', 'onion', 'garlic', 'olives', 'eggplant', 'cilantro', 'spicy', 'sugar'];
+    const DISLIKE_EMOJIS = {
+      mushrooms: '🍄', onion: '🧅', garlic: '🧄', olives: '🫒',
+      eggplant: '🍆', cilantro: '🌿', spicy: '🌶️', sugar: '🍬'
+    };
+
+    const APPLIANCE_IDS = ['stove', 'oven', 'microwave', 'multicooker', 'airfryer', 'blender', 'steamer', 'grill'];
+    const APPLIANCE_EMOJIS = {
+      stove: '🔥', oven: '🥧', microwave: '⏲️', multicooker: '🍲',
+      airfryer: '🌀', blender: '🥤', steamer: '♨️', grill: '🍳'
+    };
+
+    // =========================================================================
+    // 5. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    const state = {
+      lang: 'pl', // По умолчанию польский ('pl'), переключается на 'ru'
+      screen: 'quiz', // 'quiz' | 'loading' | 'email' | 'paywall' | 'result'
+      step: 1,
+      storeId: 'biedronka',
+      adults: 2,
+      hasChildren: false,
+      childrenCount: 1,
+      meals: {
+        meBreakfast: true,
+        meLunch: true,
+        meDinner: true,
+        famBreakfast: false,
+        famLunch: false,
+        famDinner: true
+      },
+      weeklyBudgetPln: 220,
+      gender: 'female',
+      diet: 'omnivore',
+      swipeIndex: 0,
+      likedDishes: [],
+      dislikedDishes: [],
+      allergies: [],
+      dislikes: [],
+      appliances: ['stove', 'oven', 'microwave'],
+      email: '',
+      subscribeNews: true,
+      selectedPlan: '3m',
+      payMethod: 'blik',
+      agreeOffer: true,
+      agreePrivacy: true,
+      timerSeconds: 599,
+      resultTab: 'menu',
+      checkedGroceries: {}
+    };
+
+    let timerInterval = null;
+
+    function t() {
+      return I18N[state.lang];
+    }
+
+    function setLang(l) {
+      state.lang = l;
+      document.documentElement.lang = l;
+      render();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function getFilteredDishes() {
+      const list = DISHES.filter(d => d.diet.includes(state.diet));
+      return list.length > 0 ? list : DISHES;
+    }
+
+    function calculateBasket() {
+      const store = STORES.find(s => s.id === state.storeId) || STORES[0];
+      const peopleFactor = state.adults + (state.hasChildren ? state.childrenCount * 0.55 : 0);
+      const activeMeals = (state.meals.meBreakfast ? 1 : 0) + (state.meals.meLunch ? 1 : 0) + (state.meals.meDinner ? 1 : 0);
+      const mealFactor = Math.max(0.5, activeMeals / 3);
+
+      let basketCost = Math.round(16 * 7 * peopleFactor * mealFactor * store.priceFactor);
+      if (basketCost >= state.weeklyBudgetPln) {
+        basketCost = Math.max(55, Math.round(state.weeklyBudgetPln * 0.68));
+      }
+      const savedPln = Math.max(15, state.weeklyBudgetPln - basketCost);
+      return { store, basketCost, savedPln };
+    }
+
+    function renderLangToggle() {
+      return `
+        <div class="lang-pill" role="group" aria-label="Language">
+          <button class="${state.lang === 'pl' ? 'active' : ''}" onclick="setLang('pl')">PL</button>
+          <button class="${state.lang === 'ru' ? 'active' : ''}" onclick="setLang('ru')">RU</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. ШАПКА И 9 ШАГОВ КВИЗА
+    // =========================================================================
+    function renderHeader() {
+      const tr = t();
+      const bars = Array.from({ length: 9 }, (_, i) =>
+        `<div class="segment ${i < state.step ? 'active' : ''}"></div>`
+      ).join('');
+
+      return `
+        <header class="quiz-header">
+          <div class="brand-bar">
+            ${state.step > 1 ? `
+              <button class="back-btn" onclick="prevStep()" aria-label="Back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E1B18" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+            ` : ''}
+            <div class="brand-title">${tr.brand}</div>
+            ${renderLangToggle()}
+          </div>
+          <div class="progress-segments">${bars}</div>
+          <div class="step-meta">
+            <span>${tr.stepLabels[state.step]}</span>
+            <span>${tr.stepOf(state.step)}</span>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderStep1() {
+      const tr = t();
+      const storesHtml = STORES.map(s => {
+        const sel = state.storeId === s.id;
+        return `
+          <div class="soft-card store-item ${sel ? 'selected' : ''}" onclick="selectStore('${s.id}')">
+            ${sel ? '<span class="check-badge">✓</span>' : ''}
+            <div class="store-logo-box">${getStoreLogoSvg(s.id)}</div>
+            <div class="store-name">${s.name}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        ${renderHeader()}
+        <main class="step-body">
+          <div class="promo-banner">
+            <div class="promo-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="8"/></svg>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:800;color:#C84523;">${tr.promoKicker}</div>
+              <div style="font-size:14px;font-weight:800;color:#1E1B18;">${tr.promoTitle}</div>
+              <div style="font-size:12px;color:#766D63;">${tr.promoSub}</div>
+            </div>
+          </div>
+
+          <h1 class="step-title">${tr.s1Title}</h1>
+          <p class="step-subtitle">${tr.s1Sub}</p>
+
+          <div class="store-grid">${storesHtml}</div>
+        </main>
+        <div class="bottom-bar">
+          <button class="btn-primary" onclick="nextStep()">${tr.next} <span>›</span></button>
+        </div>
+      `;
+    }
+
+    function renderStep2() {
+      const tr = t();
+      const total = state.adults + (state.hasChildren ? state.childrenCount : 0);
+
+      return `
+        ${renderHeader()}
+        <main class="step-body">
+          <h1 class="step-title">${tr.s2Title}</h1>
+          <p class="step-subtitle">${tr.s2Sub}</p>
+
+          <div class="soft-card counter-box">
+            <div class="section-kicker" style="margin-bottom:4px;">${tr.adultsLabel}</div>
+            <div class="counter-controls">
+              <button class="circle-btn" onclick="changeAdults(-1)">−</button>
+              <span class="counter-num">${state.adults}</span>
+              <button class="circle-btn" onclick="changeAdults(1)">+</button>
+            </div>
+            <div style="font-size:12px;color:#766D63;">${tr.adultsHint}</div>
+          </div>
+
+          <div class="soft-card" style="padding:16px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:16px;font-weight:800;">${tr.kidsTitle}</div>
+                <div style="font-size:12px;color:#766D63;margin-top:2px;">${tr.kidsSub}</div>
+              </div>
+              <div class="toggle-track ${state.hasChildren ? 'active' : ''}" onclick="toggleChildren()">
+                <div class="toggle-thumb"></div>
+              </div>
+            </div>
+
+            ${state.hasChildren ? `
+              <div style="margin-top:14px;padding-top:14px;border-top:1px solid #EFE6DC;display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:14px;font-weight:700;">${tr.kidsCountLabel}</span>
+                <div style="display:flex;align-items:center;gap:14px;">
+                  <button class="circle-btn" style="width:34px;height:34px;font-size:18px;" onclick="changeChildren(-1)">−</button>
+                  <span style="font-size:18px;font-weight:800;color:#E85A2A;">${state.childrenCount}</span>
+                  <button class="circle-btn" style="width:34px;height:34px;font-size:18px;" onclick="changeChildren(1)">+</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="info-callout">
+            <span style="font-size:24px;">🍽️</span>
+            <div>
+              <div style="font-size:14px;font-weight:800;">${tr.cookingFor(total)}</div>
+              <div style="font-size:12px;color:#766D63;margin-top:2px;">${tr.portionsPerCook(total)}</div>
+            </div>
+          </div>
+        </main>
+        <div class="bottom-bar">
+          <button class="btn-primary" onclick="nextStep()">${tr.next} <span>›</span></button>
+        </div>
+      `;
+    }
+
+    function renderStep3() {
+      const tr = t();
+      const row = (key, emoji, text) => {
+        const on = state.meals[key];
+        return `
+          <button class="meal-row" onclick="toggleMeal('${key}')">
+            <span style="display:flex;align-items:center;gap:12px;">
+              <span style="font-size:20px;">${emoji}</span>
+              <span style="font-size:15px;font-weight:${on ? '700' : '500'};color:${on ? '#1E1B18' : '#655D54'};">${text}</span>
+            </span>
+            <span class="checkbox-sq ${on ? 'checked' : ''}">${on ? '✓' : ''}</span>
+          </button>
+        `;
+      };
+
+      return `
+        ${renderHeader()}
+        <main class="step-body">
+          <h1 class="step-title">${tr.s3Title}</h1>
+          <p class="step-subtitle">${tr.s3Sub}</p>
+
+          <div class="section-kicker">${tr.youSection}</div>
+          <div class="soft-card" style="margin-bottom:18px;overflow:hidden;">
+            ${row('meBreakfast', '☕', tr.meBreakfast)}
+            ${row('meLunch', '🍜', tr.meLunch)}
+            ${row('meDinner', '🍽️', tr.meDinner)}
+          </div>
+
+          <div class="section-kicker">${tr.famSection}</div>
+          <div class="soft-card" style="overflow:hidden;">
+            ${row('famBreakfast', '☕', tr.famBreakfast)}
+            ${row('famLunch', '🍜', tr.famLunch)}
+            ${row('famDinner', '🍽️', tr.famDinner)}
+          </div>
+        </main>
+        <div class="bottom-bar">
+          <button class="btn-primary" onclick="nextStep()">${tr.next} <span>›</span></button>
+        </div>
+      `;
+    }
+
+    function renderStep4() {
+      const tr = t();
+      const store = STORES.find(s => s.id === state.storeId) || STORES[0];
+      const people = state.adults + (state.hasChildren ? state.childrenCount : 0);
+      const perDay = Math.round(state.weeklyBudgetPln / 7 / people);
+      const presets = [120, 200, 300, 450];
+
+      return `
+        ${renderHeader()}
+        <main class="step-body">
+          <h1 class="step-title">${tr.s4Title}</h1>
+          <p class="step-subtitle">${tr.s4Sub(store.name)}</p>
+
+          <div class="soft-card" style="padding:24px 18px;text-align:center;">
+            <div class="section-kicker">${tr.budgetKicker}</div>
+            <div style="font-size:40px;font-weight:900;color:#E85A2A;margin:6px 0;" id="budgetVal">${state.weeklyBudgetPln} zł</div>
+            <div class="green-pill" id="budgetPerDay">${tr.perDayBadge(perDay)}</div>
+
+            <input type="range" min="80" max="600" step="10" value="${state.weeklyBudgetPln}" oninput="setBudget(this.value)" />
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#9B9186;font-weight:600;">
+              <span>80 zł</span>
+              <span>340 zł</span>
+              <span>600 zł</span>
+            </div>
+          </div>
+
+          <div class="preset-grid">
+            ${presets.map(p => `
+              <div class="soft-card preset-btn ${state.weeklyBudgetPln === p ? 'selected' : ''}" onclick="setBudget(${p})">${p} zł</div>
+            `).join('')}
+          </div>
+        </main>
+        <div class="bottom-bar">
+          <button class="btn-primary" onclick="nextStep()">${tr.next} <span>›</span></button>
+        </div>
+      `;
+    }
+
+    function renderStep5() {
+      const tr = t();
+      return `
+        ${renderHeader()}
+        <main class="step-body">
+          <h1 class="step-title">${tr.s5Title}</h1>
+          <p class="step-subtitle">${tr.s5Sub}</p>
+
+          <div class="grid-2">
+            <div class="soft-card choice-card-lg ${state.gender === 'female' ? 'selected' : ''}" onclick="chooseGender('female')">
+              <span style="font-size:46px;margin-bottom:12px;">👩</span>
+              <span style="font-size:16px;font-weight:800;">${tr.female}</span>
+            </div>
+            <div class="soft-card choice-card-lg ${state.gender === 'male' ? 'selected' : ''}" onclick="chooseGender('male')">
+              <span style="font-size:46px;margin-bottom:12px;">👨</span>
+              <span style="font-size:16px;font-weight:800;">${tr.male}</span>
+            </div>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderStep6() {
+      const tr = t();
+      return `
+        ${renderHeader()}
+        <main class="step-body">
+          <h1 class="step-title">${tr.s6Title}</h1>
+          <p class="step-subtitle">${tr.s6Sub}</p>
+
+          <div class="grid-2">
+            ${tr.diets.map(o => `
+              <div class="soft-card choice-card-lg ${state.diet === o.id ? 'selected' : ''}" onclick="chooseDiet('${o.id}')">
+                <span style="font-size:38px;margin-bottom:10px;">${o.emoji}</span>
+                <div style="font-size:15px;font-weight:800;margin-bottom:4px;">${o.title}</div>
+                <div style="font-size:12px;color:#766D63;">${o.sub}</div>
+              </div>
+            `).join('')}
+          </div>
+        </main>
+      `;
+    }
+
+    function renderStep7() {
+      const tr = t();
+      const list = getFilteredDishes();
+      const idx = Math.min(state.swipeIndex, list.length - 1);
+      const dish = list[idx];
+      const dishTitle = dish.title[state.lang];
+
+      return `
+        ${renderHeader()}
+        <main class="step-body">
+          <h1 class="step-title">${tr.s7Title}</h1>
+          <p class="step-subtitle">${tr.s7Sub}</p>
+
+          <div class="swipe-card" id="swipeCard" style="background:${dish.gradient};">
+            <div class="swipe-stamp stamp-like" id="stampLike">${tr.stampLike}</div>
+            <div class="swipe-stamp stamp-nope" id="stampNope">${tr.stampNope}</div>
+
+            <div class="dish-visual">
+              <div class="dish-svg-wrap" id="svgFallback_${dish.id}">
+                ${getDishIllustration(dish.art)}
+              </div>
+              <img
+                src="${dish.photoUrl}"
+                alt="${dishTitle}"
+                onload="const fb=document.getElementById('svgFallback_${dish.id}'); if(fb) fb.style.display='none';"
+                onerror="this.style.display='none';"
+              />
+              <div class="dish-overlay"></div>
+              <div class="dish-caption">
+                <div style="font-size:19px;font-weight:800;line-height:1.2;margin-bottom:4px;">${dishTitle}</div>
+                <div style="font-size:12px;opacity:0.92;font-weight:600;">${dish.kcal} ${tr.kcalUnit} · ~${dish.baseCostPln.toFixed(1)} zł</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="swipe-actions">
+            <button class="vote-btn vote-nope" onclick="voteDish(false)" aria-label="Skip">✕</button>
+            <button class="vote-btn vote-like" onclick="voteDish(true)" aria-label="Like">♥</button>
+          </div>
+          <div style="text-align:center;font-size:12px;font-weight:700;color:#766D63;margin-top:8px;">
+            ${tr.ofCount(idx + 1, list.length)}
+          </div>
+        </main>
+        <div class="bottom-bar">
+          <button class="btn-primary" onclick="nextStep()">${tr.next} <span>›</span></button>
+        </div>
+      `;
+    }
+
+    function renderStep8() {
+      const tr = t();
+      const tile = (id, emoji, label, key) => {
+        const active = state[key].includes(id);
+        return `
+          <div class="soft-card mini-tile ${active ? 'selected' : ''}" onclick="toggleTag('${key}', '${id}')">
+            ${active ? '<span class="check-badge" style="width:16px;height:16px;font-size:10px;top:5px;right:5px;">✓</span>' : ''}
+            <span style="font-size:24px;">${emoji}</span>
+            <span class="mini-tile-label" style="color:${active ? '#E85A2A' : '#1E1B18'};">${label}</span>
+          </div>
+        `;
+      };
+
+      return `
+        ${renderHeader()}
+        <main class="step-body">
+          <h1 class="step-title">${tr.s8Title}</h1>
+          <p class="step-subtitle">${tr.s8Sub}</p>
+
+          <div class="section-kicker">${tr.allergiesKicker}</div>
+          <div class="grid-4">${ALLERGY_IDS.map(id => tile(id, ALLERGY_EMOJIS[id], tr.allergyLabels[id], 'allergies')).join('')}</div>
+
+          <div class="section-kicker">${tr.dislikesKicker}</div>
+          <div class="grid-4">${DISLIKE_IDS.map(id => tile(id, DISLIKE_EMOJIS[id], tr.dislikeLabels[id], 'dislikes')).join('')}</div>
+        </main>
+        <div class="bottom-bar">
+          <button class="btn-primary" onclick="nextStep()">${tr.next} <span>›</span></button>
+        </div>
+      `;
+    }
+
+    function renderStep9() {
+      const tr = t();
+      return `
+        ${renderHeader()}
+        <main class="step-body">
+          <h1 class="step-title">${tr.s9Title}</h1>
+          <p class="step-subtitle">${tr.s9Sub}</p>
+
+          <div class="grid-2">
+            ${APPLIANCE_IDS.map(id => {
+              const active = state.appliances.includes(id);
+              return `
+                <div class="soft-card choice-card-lg ${active ? 'selected' : ''}" style="padding:20px 10px;" onclick="toggleAppliance('${id}')">
+                  ${active ? '<span class="check-badge">✓</span>' : ''}
+                  <span style="font-size:32px;margin-bottom:8px;">${APPLIANCE_EMOJIS[id]}</span>
+                  <span style="font-size:14px;font-weight:800;color:${active ? '#E85A2A' : '#1E1B18'};">${tr.applianceLabels[id]}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </main>
+        <div class="bottom-bar">
+          <button class="btn-primary" onclick="runCalculation()">${tr.calcBtn} <span>›</span></button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. ЭКРАН ЗАГРУЗКИ («PRAWIE GOTOWE...»)
+    // =========================================================================
+    function renderLoading(stage) {
+      const tr = t();
+      const store = STORES.find(s => s.id === state.storeId) || STORES[0];
+      const rows = tr.loadSteps(store.name);
+
+      return `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;">
+          <div style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#FFAC63,#FF7A3D);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 10px 24px rgba(255,122,61,0.3);margin-bottom:18px;">
+            🥗
+          </div>
+          <h2 style="font-size:24px;font-weight:900;margin-bottom:4px;">${tr.loadTitle}</h2>
+          <p style="font-size:14px;color:#766D63;margin-bottom:24px;">${tr.loadSub}</p>
+
+          <div class="soft-card" style="width:100%;padding:4px 16px;">
+            ${rows.map((text, i) => {
+              let icon = `<span style="width:22px;height:22px;border-radius:50%;background:#EDE6DC;display:inline-block;"></span>`;
+              let color = '#9B9186';
+              let weight = '500';
+              if (i < stage) {
+                icon = `<span style="width:22px;height:22px;border-radius:50%;background:#E85A2A;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;">✓</span>`;
+                color = '#1E1B18';
+                weight = '700';
+              } else if (i === stage) {
+                icon = `<span class="spinner"></span>`;
+                color = '#E85A2A';
+                weight = '700';
+              }
+              return `
+                <div style="padding:14px 0;display:flex;align-items:center;gap:14px;border-bottom:${i < 3 ? '1px solid #F2ECE3' : 'none'};">
+                  ${icon}
+                  <span style="font-size:14px;color:${color};font-weight:${weight};">${text}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. ЭКРАН ВВОДА ПОЧТЫ («JADŁOSPIS GOTOWY»)
+    // =========================================================================
+    function renderEmailScreen() {
+      const tr = t();
+      const { store, basketCost, savedPln } = calculateBasket();
+      const kids = state.hasChildren ? tr.kidsShort(state.childrenCount) : '';
+
+      return `
+        <div style="padding:16px 20px 36px;flex:1;display:flex;flex-direction:column;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button class="back-btn" style="position:static;" onclick="backToQuiz()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E1B18" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <span class="green-pill" style="border-radius:999px;padding:6px 12px;">${tr.planReadyBadge}</span>
+            </div>
+            <div style="position:relative;width:72px;height:30px;">${renderLangToggle()}</div>
+          </div>
+
+          <div class="soft-card" style="padding:16px;margin-bottom:18px;">
+            <div style="font-size:16px;font-weight:800;">${tr.weeklyBasket(basketCost)}</div>
+            <div style="font-size:12px;color:#766D63;margin:4px 0 8px;">${store.name} · ${tr.adultsShort(state.adults)}${kids}</div>
+            <span class="green-pill">${tr.savedBudget(savedPln)}</span>
+            <div style="border-top:1px dashed #E6DDD0;margin-top:12px;padding-top:10px;font-size:12px;color:#766D63;">
+              ${tr.lockedNote}
+            </div>
+          </div>
+
+          <h1 class="step-title">${tr.emailTitle}</h1>
+          <p class="step-subtitle">${tr.emailSub(store.name)}</p>
+
+          <div class="soft-card" style="padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#F59E0B,#EA580C);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🎁</div>
+            <div>
+              <div style="font-size:11px;font-weight:800;color:#C84523;">${tr.promoKicker}</div>
+              <div style="font-size:14px;font-weight:800;">${tr.promoTitle}</div>
+              <div style="font-size:12px;color:#766D63;">${tr.promoSub}</div>
+            </div>
+          </div>
+
+          <label style="font-size:12px;font-weight:800;margin-bottom:6px;display:block;">${tr.emailLabel}</label>
+          <input class="input-field" type="email" value="${state.email}" oninput="state.email=this.value" placeholder="twoj.email@gmail.com" />
+          <div style="font-size:12px;color:#766D63;margin-bottom:14px;">${tr.emailHint}</div>
+
+          <label style="display:flex;align-items:flex-start;gap:10px;font-size:12px;color:#5E564D;margin-bottom:22px;cursor:pointer;">
+            <input type="checkbox" ${state.subscribeNews ? 'checked' : ''} onchange="state.subscribeNews=this.checked" style="margin-top:2px;width:16px;height:16px;accent-color:#E85A2A;" />
+            <span>${tr.newsCheck}</span>
+          </label>
+
+          <button class="btn-cta-dark" style="margin-top:auto;" onclick="submitEmail()">${tr.continueBtn}</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. ЭКРАН ТАРИФОВ И ОПЛАТЫ (PAYWALL)
+    // =========================================================================
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function renderPaywallScreen() {
+      const tr = t();
+      const { store, basketCost, savedPln } = calculateBasket();
+
+      return `
+        <div style="flex:1;display:flex;flex-direction:column;padding-bottom:34px;">
+          <div class="paywall-sticky">
+            <div class="timer-box" id="timerBadge">${fmtTime(state.timerSeconds)}</div>
+            <div style="font-size:12px;line-height:1.25;">
+              <div style="font-weight:800;">${tr.discount80}</div>
+              <div style="color:#766D63;font-size:11px;">${tr.personalAccess}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div style="position:relative;width:68px;height:28px;">${renderLangToggle()}</div>
+              <button class="btn-cta-dark" style="width:auto;padding:8px 12px;font-size:12px;border-radius:11px;" onclick="scrollToPay()">${tr.getBtn}</button>
+            </div>
+          </div>
+
+          <div style="padding:16px 20px 0;">
+            <div class="soft-card" style="padding:14px;margin-bottom:18px;">
+              <div style="font-size:15px;font-weight:800;">${tr.weeklyBasket(basketCost)}</div>
+              <div style="font-size:12px;color:#766D63;margin-top:4px;">
+                ${store.name} · ${tr.adultsShort(state.adults)}
+                <span class="green-pill" style="margin-left:4px;">${tr.savedBudget(savedPln)}</span>
+              </div>
+              <div style="border-top:1px dashed #E6DDD0;margin-top:10px;padding-top:8px;font-size:12px;color:#766D63;">
+                ${tr.lockedNote}
+              </div>
+            </div>
+
+            <h1 class="step-title" style="margin-bottom:14px;">
+              ${tr.paywallHeadline1}<br/>
+              <span style="text-decoration:underline;text-decoration-color:#C84523;text-decoration-thickness:3px;">${tr.paywallHeadline2}</span>
+            </h1>
+
+            <div class="soft-card" style="padding:4px 16px;margin-bottom:20px;">
+              <div style="padding:12px 0;border-bottom:1px solid #F2ECE3;display:flex;gap:12px;font-size:13px;font-weight:600;">
+                <span>📅</span><span>${tr.benefit1}</span>
+              </div>
+              <div style="padding:12px 0;border-bottom:1px solid #F2ECE3;display:flex;gap:12px;font-size:13px;font-weight:600;">
+                <span>🍲</span><span>${tr.benefit2}</span>
+              </div>
+              <div style="padding:12px 0;display:flex;gap:12px;font-size:13px;font-weight:600;">
+                <span>🛒</span><span>${tr.benefit3}</span>
+              </div>
+            </div>
+
+            <div style="font-size:18px;font-weight:800;margin-bottom:12px;">
+              ${tr.longerCheaper1} <span class="green-pill" style="font-size:15px;">${tr.longerCheaper2}</span>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px;">
+              ${tr.plans.map(p => {
+                const active = state.selectedPlan === p.id;
+                return `
+                  <div class="soft-card ${active ? 'selected' : ''}" style="padding:16px;position:relative;cursor:pointer;${active ? 'border-color:#C84523;' : ''}" onclick="selectPlan('${p.id}')">
+                    ${p.rec ? `<span style="position:absolute;top:-10px;right:14px;background:#C84523;color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:999px;">${tr.recommended}</span>` : ''}
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                      <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:20px;height:20px;border-radius:50%;border:2px solid ${active ? '#C84523' : '#C7BEB2'};display:flex;align-items:center;justify-content:center;">
+                          ${active ? '<div style="width:10px;height:10px;border-radius:50%;background:#C84523;"></div>' : ''}
+                        </div>
+                        <div>
+                          <div style="font-size:16px;font-weight:800;">${p.title}</div>
+                          ${p.badge ? `<span class="green-pill" style="font-size:11px;margin-top:3px;">${p.badge}</span>` : ''}
+                          <div style="font-size:12px;color:#766D63;margin-top:4px;">${tr.todayPay(p.total, p.title)}</div>
+                        </div>
+                      </div>
+                      <div style="text-align:right;">
+                        <div style="font-size:12px;color:#9B9186;text-decoration:line-through;">${p.oldWeek}</div>
+                        <div style="font-size:21px;font-weight:900;">${p.perWeek}</div>
+                        <div style="font-size:11px;color:#766D63;">${tr.perWeek}</div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="soft-card" style="padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:18px;position:relative;">
+              <span style="position:absolute;top:-8px;right:12px;font-size:20px;">🎀</span>
+              <div style="width:52px;height:60px;border-radius:12px;background:#F5ECE0;border:1px solid #E6D8C6;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">
+                <span style="font-size:7px;font-weight:800;color:#766D63;">PRZEPISY</span>
+                <span style="font-size:22px;">🥧</span>
+              </div>
+              <div>
+                <span style="display:inline-block;background:#1F5E3B;color:#fff;font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;margin-bottom:4px;">${tr.giftBadge}</span>
+                <div style="font-size:15px;font-weight:800;">${tr.giftTitle}</div>
+                <div style="font-size:12px;color:#766D63;margin-top:2px;">${tr.giftSub}</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+              ${[
+                { id: 'blik', label: 'BLIK' },
+                { id: 'card', label: 'Karta Visa/MC' },
+                { id: 'gpay', label: 'Apple / G Pay' }
+              ].map(m => `
+                <div class="soft-card ${state.payMethod === m.id ? 'selected' : ''}" style="padding:11px 6px;text-align:center;font-size:12px;font-weight:800;cursor:pointer;color:${state.payMethod === m.id ? '#C84523' : '#1E1B18'};" onclick="selectPayMethod('${m.id}')">
+                  ${m.label}
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;font-size:12px;color:#5E564D;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" ${state.agreeOffer ? 'checked' : ''} onchange="state.agreeOffer=this.checked" style="width:16px;height:16px;accent-color:#C84523;" />
+                <span>${tr.agreeOffer}</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" ${state.agreePrivacy ? 'checked' : ''} onchange="state.agreePrivacy=this.checked" style="width:16px;height:16px;accent-color:#C84523;" />
+                <span>${tr.agreeRodo}</span>
+              </label>
+            </div>
+
+            <button id="finalPayBtn" class="btn-cta-dark" onclick="unlockResult()">${tr.payNowBtn}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. ФИНАЛЬНЫЙ ЭКРАН ОТКРЫТОГО РЕЗУЛЬТАТА (МЕНЮ, СПИСОК ПОКУПОК, РЕЦЕПТЫ)
+    // =========================================================================
+    function buildPersonalizedPlan() {
+      const tr = t();
+      let pool = DISHES.filter(d => {
+        if (!d.diet.includes(state.diet)) return false;
+        if (d.allergens.some(a => state.allergies.includes(a))) return false;
+        if (d.dislikes.some(x => state.dislikes.includes(x))) return false;
+        return true;
+      });
+      if (pool.length < 3) pool = DISHES.filter(d => d.diet.includes(state.diet));
+      if (pool.length === 0) pool = DISHES;
+
+      pool.sort((a, b) => (state.likedDishes.includes(b.id) ? 1 : 0) - (state.likedDishes.includes(a.id) ? 1 : 0));
+
+      return tr.days.map((day, idx) => ({
+        day,
+        breakfast: pool[idx % pool.length],
+        lunch: pool[(idx + 1) % pool.length],
+        dinner: pool[(idx + 2) % pool.length]
+      }));
+    }
+
+    function renderResultScreen() {
+      const tr = t();
+      const { store, basketCost, savedPln } = calculateBasket();
+      const week = buildPersonalizedPlan();
+      const uniqueDishes = Array.from(new Map(
+        week.flatMap(d => [d.breakfast, d.lunch, d.dinner]).map(x => [x.id, x])
+      ).values());
+
+      const grouped = {};
+      let totalItems = 0;
+      uniqueDishes.forEach((dish, dIdx) => {
+        const cat = dish.category[state.lang];
+        if (!grouped[cat]) grouped[cat] = [];
+        const ingList = dish.ingredients[state.lang];
+        ingList.forEach((ing, iIdx) => {
+          const itemPrice = Math.max(2.9, Math.round((dish.baseCostPln / ingList.length) * store.priceFactor * 10) / 10);
+          grouped[cat].push({
+            key: `${dIdx}_${iIdx}`,
+            name: ing,
+            price: itemPrice.toFixed(2)
+          });
+          totalItems++;
+        });
+      });
+
+      let content = '';
+      if (state.resultTab === 'menu') {
+        content = week.map(d => `
+          <div class="soft-card" style="padding:14px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:15px;">${d.day}</strong>
+              <span style="font-size:12px;color:#766D63;font-weight:600;">${d.breakfast.kcal + d.lunch.kcal + d.dinner.kcal} kcal</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+              <div style="background:#FAF5EE;padding:10px;border-radius:12px;">☕ <strong>${tr.bLabel}</strong> ${d.breakfast.title[state.lang]}</div>
+              <div style="background:#FAF5EE;padding:10px;border-radius:12px;">🍜 <strong>${tr.lLabel}</strong> ${d.lunch.title[state.lang]}</div>
+              <div style="background:#FAF5EE;padding:10px;border-radius:12px;">🍽️ <strong>${tr.dLabel}</strong> ${d.dinner.title[state.lang]}</div>
+            </div>
+          </div>
+        `).join('');
+      } else if (state.resultTab === 'shopping') {
+        content = `
+          <div class="soft-card" style="padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <div>
+                <div style="font-size:16px;font-weight:800;">${tr.shopListTitle(store.name)}</div>
+                <div style="font-size:12px;color:#766D63;">${tr.shopListHint}</div>
+              </div>
+              <span class="green-pill">~${basketCost} zł</span>
+            </div>
+            ${Object.entries(grouped).map(([cat, items]) => `
+              <div style="margin-top:14px;">
+                <div class="section-kicker" style="margin-bottom:6px;">${cat}</div>
+                ${items.map(it => {
+                  const done = !!state.checkedGroceries[it.key];
+                  return `
+                    <div onclick="toggleGrocery('${it.key}')" style="padding:10px 0;border-bottom:1px solid #F2ECE3;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;">
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="width:20px;height:20px;border-radius:6px;border:1.5px solid ${done ? '#1F7A3E' : '#D5CCC0'};background:${done ? '#1F7A3E' : '#fff'};color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                          ${done ? '✓' : ''}
+                        </span>
+                        <span style="font-size:13px;${done ? 'text-decoration:line-through;color:#9B9186;' : 'font-weight:600;'}">${it.name}</span>
+                      </div>
+                      <span style="font-size:12px;font-weight:700;color:#766D63;flex-shrink:0;">${it.price} zł</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        content = uniqueDishes.map(d => `
+          <div class="soft-card" style="padding:16px;margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+              <div style="width:54px;height:54px;border-radius:14px;background:${d.gradient};display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+                <div style="transform:scale(0.36);">${getDishIllustration(d.art)}</div>
+              </div>
+              <div>
+                <div style="font-size:15px;font-weight:800;line-height:1.25;">${d.title[state.lang]}</div>
+                <div style="font-size:12px;font-weight:700;color:#E85A2A;margin-top:3px;">⏱ ${state.lang === 'pl' ? d.timePl : d.timeRu} · ${d.kcal} kcal</div>
+              </div>
+            </div>
+            <div style="background:#FAF5EE;padding:10px;border-radius:12px;font-size:12px;color:#5E564D;margin-bottom:8px;">
+              <strong>${tr.ingredientsLabel}</strong> ${d.ingredients[state.lang].join(', ')}
+            </div>
+            <div style="font-size:13px;color:#3E3832;line-height:1.45;">${d.steps[state.lang]}</div>
+          </div>
+        `).join('');
+      }
+
+      return `
+        <div style="padding:16px 20px 40px;flex:1;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <span class="green-pill" style="border-radius:999px;padding:6px 11px;font-size:11px;">${tr.unlockedFor(state.email || 'demo@mail.pl')}</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="position:relative;width:68px;height:28px;">${renderLangToggle()}</div>
+              <button onclick="restartQuiz()" style="background:none;border:none;color:#E85A2A;font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer;">${tr.restartBtn}</button>
+            </div>
+          </div>
+
+          <div class="soft-card" style="padding:14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:12px;color:#766D63;">${tr.basketInStore(store.name)}</div>
+              <div style="font-size:20px;font-weight:900;">${basketCost} zł <span style="font-size:12px;color:#1F7A3E;font-weight:700;">${tr.economyBadge(savedPln)}</span></div>
+            </div>
+            <div class="store-logo-box" style="margin-bottom:0;">${getStoreLogoSvg(store.id)}</div>
+          </div>
+
+          <div class="tabs-bar">
+            <button class="tab-btn ${state.resultTab === 'menu' ? 'active' : ''}" onclick="setTab('menu')">${tr.tabMenu}</button>
+            <button class="tab-btn ${state.resultTab === 'shopping' ? 'active' : ''}" onclick="setTab('shopping')">${tr.tabShop(totalItems)}</button>
+            <button class="tab-btn ${state.resultTab === 'recipes' ? 'active' : ''}" onclick="setTab('recipes')">${tr.tabRecipes}</button>
+          </div>
+
+          ${content}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. ОБРАБОТЧИКИ СОБЫТИЙ И РЕНДЕР
+    // =========================================================================
+    function selectStore(id) { state.storeId = id; render(); }
+    function changeAdults(d) { state.adults = Math.max(1, Math.min(8, state.adults + d)); render(); }
+    function toggleChildren() { state.hasChildren = !state.hasChildren; render(); }
+    function changeChildren(d) { state.childrenCount = Math.max(1, Math.min(6, state.childrenCount + d)); render(); }
+    function toggleMeal(k) { state.meals[k] = !state.meals[k]; render(); }
+
+    function setBudget(val) {
+      const tr = t();
+      state.weeklyBudgetPln = Number(val);
+      const valEl = document.getElementById('budgetVal');
+      const dayEl = document.getElementById('budgetPerDay');
+      if (valEl && dayEl) {
+        const people = state.adults + (state.hasChildren ? state.childrenCount : 0);
+        valEl.textContent = `${state.weeklyBudgetPln} zł`;
+        dayEl.textContent = tr.perDayBadge(Math.round(state.weeklyBudgetPln / 7 / people));
+      } else {
+        render();
+      }
+    }
+
+    function chooseGender(g) {
+      state.gender = g;
+      render();
+      setTimeout(nextStep, 160);
+    }
+
+    function chooseDiet(d) {
+      state.diet = d;
+      state.swipeIndex = 0;
+      render();
+      setTimeout(nextStep, 160);
+    }
+
+    function voteDish(liked) {
+      const list = getFilteredDishes();
+      const dish = list[state.swipeIndex];
+      if (dish) {
+        if (liked && !state.likedDishes.includes(dish.id)) state.likedDishes.push(dish.id);
+        if (!liked && !state.dislikedDishes.includes(dish.id)) state.dislikedDishes.push(dish.id);
+      }
+
+      const card = document.getElementById('swipeCard');
+      if (card) {
+        card.style.transform = `translateX(${liked ? 130 : -130}px) rotate(${liked ? 10 : -10}deg)`;
+        card.style.opacity = '0';
+      }
+
+      setTimeout(() => {
+        if (state.swipeIndex < list.length - 1) {
+          state.swipeIndex++;
+          render();
+        } else {
+          nextStep();
+        }
+      }, 180);
+    }
+
+    function bindSwipe() {
+      const card = document.getElementById('swipeCard');
+      if (!card) return;
+      const likeStamp = document.getElementById('stampLike');
+      const nopeStamp = document.getElementById('stampNope');
+      let startX = 0;
+      let dx = 0;
+      let active = false;
+
+      const onDown = (x) => { startX = x; active = true; card.classList.add('dragging'); };
+      const onMove = (x) => {
+        if (!active) return;
+        dx = x - startX;
+        card.style.transform = `translateX(${dx}px) rotate(${dx * 0.05}deg)`;
+        if (dx > 20) {
+          likeStamp.style.opacity = Math.min(1, dx / 85);
+          nopeStamp.style.opacity = '0';
+        } else if (dx < -20) {
+          nopeStamp.style.opacity = Math.min(1, Math.abs(dx) / 85);
+          likeStamp.style.opacity = '0';
+        } else {
+          likeStamp.style.opacity = '0';
+          nopeStamp.style.opacity = '0';
+        }
+      };
+      const onUp = () => {
+        if (!active) return;
+        active = false;
+        card.classList.remove('dragging');
+        if (dx > 80) voteDish(true);
+        else if (dx < -80) voteDish(false);
+        else {
+          card.style.transform = '';
+          likeStamp.style.opacity = '0';
+          nopeStamp.style.opacity = '0';
+        }
+        dx = 0;
+      };
+
+      card.addEventListener('touchstart', e => onDown(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchend', onUp);
+      card.addEventListener('mousedown', e => onDown(e.clientX));
+      window.addEventListener('mousemove', e => onMove(e.clientX));
+      window.addEventListener('mouseup', onUp);
+    }
+
+    function toggleTag(key, id) {
+      const arr = state[key];
+      const idx = arr.indexOf(id);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(id);
+      render();
+    }
+
+    function toggleAppliance(id) {
+      const tr = t();
+      const idx = state.appliances.indexOf(id);
+      if (idx >= 0) {
+        if (state.appliances.length === 1) {
+          showToast(tr.toastOneAppliance);
+          return;
+        }
+        state.appliances.splice(idx, 1);
+      } else {
+        state.appliances.push(id);
+      }
+      render();
+    }
+
+    function nextStep() {
+      if (state.step < 9) {
+        state.step++;
+        window.scrollTo(0, 0);
+        render();
+      }
+    }
+
+    function prevStep() {
+      if (state.step > 1) {
+        state.step--;
+        window.scrollTo(0, 0);
+        render();
+      }
+    }
+
+    function runCalculation() {
+      state.screen = 'loading';
+      let stage = 0;
+      const app = document.getElementById('app');
+      app.innerHTML = renderLoading(stage);
+
+      const iv = setInterval(() => {
+        stage++;
+        if (stage <= 3) {
+          app.innerHTML = renderLoading(stage);
+        } else {
+          clearInterval(iv);
+          state.screen = 'email';
+          window.scrollTo(0, 0);
+          render();
+        }
+      }, 450);
+    }
+
+    function backToQuiz() {
+      state.screen = 'quiz';
+      state.step = 9;
+      render();
+    }
+
+    function submitEmail() {
+      const tr = t();
+      const mail = (state.email || '').trim();
+      if (!mail || !mail.includes('@') || !mail.includes('.')) {
+        showToast(tr.toastBadEmail);
+        return;
+      }
+      state.screen = 'paywall';
+      startTimer();
+      window.scrollTo(0, 0);
+      render();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds--;
+          const badge = document.getElementById('timerBadge');
+          if (badge) badge.textContent = fmtTime(state.timerSeconds);
+        }
+      }, 1000);
+    }
+
+    function selectPlan(id) { state.selectedPlan = id; render(); }
+    function selectPayMethod(id) { state.payMethod = id; render(); }
+    function scrollToPay() {
+      const btn = document.getElementById('finalPayBtn');
+      if (btn) btn.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function unlockResult() {
+      const tr = t();
+      if (!state.agreeOffer || !state.agreePrivacy) {
+        showToast(tr.toastAgree);
+        return;
+      }
+      clearInterval(timerInterval);
+      state.screen = 'result';
+      window.scrollTo(0, 0);
+      render();
+    }
+
+    function setTab(tab) { state.resultTab = tab; render(); }
+    function toggleGrocery(k) { state.checkedGroceries[k] = !state.checkedGroceries[k]; render(); }
+
+    function restartQuiz() {
+      state.screen = 'quiz';
+      state.step = 1;
+      state.swipeIndex = 0;
+      state.likedDishes = [];
+      state.dislikedDishes = [];
+      window.scrollTo(0, 0);
+      render();
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      if (state.screen === 'quiz') {
+        const steps = {
+          1: renderStep1,
+          2: renderStep2,
+          3: renderStep3,
+          4: renderStep4,
+          5: renderStep5,
+          6: renderStep6,
+          7: renderStep7,
+          8: renderStep8,
+          9: renderStep9
+        };
+        app.innerHTML = steps[state.step]();
+        if (state.step === 7) bindSwipe();
+      } else if (state.screen === 'email') {
+        app.innerHTML = renderEmailScreen();
+      } else if (state.screen === 'paywall') {
+        app.innerHTML = renderPaywallScreen();
+      } else if (state.screen === 'result') {
+        app.innerHTML = renderResultScreen();
+      }
+    }
+
+    render();
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
